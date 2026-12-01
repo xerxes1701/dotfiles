@@ -36,6 +36,16 @@ binds {
     Mod+Space                           hotkey-overlay-title="Open App Launcher: noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+V                               hotkey-overlay-title="Clipboard History: noctalia" { spawn-sh "noctalia msg panel-toggle clipboard"; }
     Mod+D                               hotkey-overlay-title="Dead Keys On/Off: switch keyboard layout" { switch-layout "next"; }
+    // whisrs: press to start dictating, press again to type the transcript into
+    // the focused window; local whisper, see ~/.config/whisrs/config.toml. The
+    // script starts the daemon when it is down and stops it after 10 idle minutes
+    F14                                 hotkey-overlay-title="Dictate On/Off: whisrs" { spawn "whisrs-toggle.sh"; }
+    // The same in German, for when auto-detect takes a short phrase for English
+    Ctrl+F14                            hotkey-overlay-title="Dictate German On/Off: whisrs" { spawn "whisrs-toggle.sh" "-l" "de"; }
+    // Shut whisrs down now, freeing the VRAM, e.g. before a game; drops a dictation in progress
+    // AltGr too: the right-hand Alt on the corne is Right Alt, which us(intl) makes AltGr
+    Alt+F14                             hotkey-overlay-title="Dictation Off: stop whisrs daemon" { spawn "whisrs-toggle.sh" "--stop"; }
+    ISO_Level3_Shift+F14                hotkey-overlay-title="Dictation Off: stop whisrs daemon (AltGr)" { spawn "whisrs-toggle.sh" "--stop"; }
 
     // The h/l twins of the monitor arrow binds, like Mod+H and Mod+CTRL+H for columns
     Mod+Shift+H                         { focus-monitor-left; }

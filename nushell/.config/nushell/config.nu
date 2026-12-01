@@ -65,7 +65,7 @@ def --env "......" [] { cd ../../../../.. }
 
 # ===== aliases: tools =====
 
-alias g = git
+alias g = al run git
 alias gw = git-win
 alias v = nvim
 alias vim = nvim

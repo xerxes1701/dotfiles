@@ -35,7 +35,7 @@ sd_exclude=(git herdr powershell ssh)
 sd_extra=(.herdr-devcontainer)
 # See stow-deploy.sh for what folding costs. herdr's package is not deployed
 # here, but the container's replacement for it needs the same treatment.
-sd_unfolded=(claude fish .herdr-devcontainer scripts)
+sd_unfolded=(claude fish .herdr-devcontainer scripts whisrs)
 sd_examples=(
     "$self"
     "$self -n"

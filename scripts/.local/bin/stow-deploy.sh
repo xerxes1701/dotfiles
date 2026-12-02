@@ -37,9 +37,11 @@ sd_extra=()
 #          plugin cache next to the four tracked files
 #   ssh    ~/.ssh holds the keys and known_hosts, which must never land here;
 #          and ~/.config/systemd/user is where `systemctl --user enable` writes
+#   whisrs it has a drop-in under ~/.config/systemd/user too, and `whisrs setup`
+#          writes into ~/.config/whisrs
 # nvim and nushell stay folded on purpose -- what they generate in there is
 # either tracked (lazy-lock.json) or listed in .gitignore.
-sd_unfolded=(claude fish ghostty herdr noctalia scripts ssh)
+sd_unfolded=(claude fish ghostty herdr noctalia scripts ssh whisrs)
 sd_examples=(
     "$self"
     "$self -n"

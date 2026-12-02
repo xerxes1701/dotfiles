@@ -45,7 +45,7 @@ sd_extra=(.herdr-windows)
 # See stow-deploy.sh for what folding costs. herdr's package is not deployed
 # here, but its replacement needs the same treatment: herdr writes its socket,
 # logs and session.json into ~/.config/herdr.
-sd_unfolded=(claude fish .herdr-windows scripts ssh)
+sd_unfolded=(claude fish .herdr-windows scripts ssh whisrs)
 sd_examples=(
     "$self"
     "$self -n"

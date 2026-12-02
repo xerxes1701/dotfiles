@@ -501,6 +501,12 @@ os = ["linux"]
 pacman = "satty"
 note.debian = "build it as satty's readme describes, or take a binary from its releases page"
 
+# The model is not downloaded here, see the README's dictating.
+[whisrs]
+desc = "local voice dictation, for niri's F14"
+os = ["arch"]
+paru = "whisrs-vulkan"
+
 [wl-clipboard]
 desc = "wayland clipboard, for nvim, the shells and the claude code-fence mod"
 os = ["linux"]

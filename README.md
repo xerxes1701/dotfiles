@@ -834,6 +834,38 @@ runs over the live screen and a notification says so;
 
 noctalia's settings, which mod+shift+s used to open, are on mod+ctrl+s.
 
+# dictating
+
+on niri, F14 starts a dictation and F14 again types the transcript into the
+focused window. [whisrs](https://github.com/y0sif/whisrs) transcribes it on
+this machine, with a whisper model on the gpu.
+
+    F14                     dictate, language detected
+    ctrl+F14                dictate in german
+    alt+F14, altgr+F14      stop the daemon now, freeing the vram
+
+`whisrs-toggle.sh` starts the daemon on the first press and stops it after 10
+idle minutes, so `whisrs.service` is not to be enabled at login. the `whisrs`
+package is its configuration:
+
+    .config/whisrs/config.toml           local whisper, and the model's path
+    .config/systemd/user/
+      whisrs.service.d/nvidia.conf       picks the gpu: vulkan device 1, the
+                                         nvidia one on this machine
+
+once per machine, install whisrs, an aur package, and download the model:
+
+> install-tools.sh whisrs
+> curl -L --create-dirs -o ~/.local/share/whisrs/models/ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+> systemctl --user daemon-reload
+
+`model_path` has to be a full path, whisrs does not expand `~` there; change it
+for another user name. on a machine with one gpu, remove the drop-in.
+
+config.toml is tracked in a public repository: a cloud backend's api key goes
+into the environment, such as `WHISRS_GROQ_API_KEY`, never into that file,
+which is where `whisrs setup` and `whisrs config` would put it.
+
 # archives
 
 > archive.sh -c [-f FILE]... [-d DIR]... [-o ARCHIVE] [-n] [-F] [FILE...]

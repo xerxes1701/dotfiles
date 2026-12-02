@@ -1,0 +1,6 @@
+[general]
+backend = "local-whisper"
+language = "auto"
+
+[local-whisper]
+model_path = "/home/xerxes/.local/share/whisrs/models/ggml-large-v3-turbo-q5_0.bin"

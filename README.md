@@ -431,6 +431,23 @@ ubuntu has grim and slurp but no satty package; build it as satty's readme
 describes, or take a binary from its releases page. wayfreeze is in neither,
 build it with cargo from its repository.
 
+## zathura
+
+pdf viewer with vim keys; the pdf support is a plugin of its own.
+[zathura home page](https://pwmt.org/projects/zathura/)
+
+install
+
+> sudo pacman -S zathura zathura-pdf-mupdf
+
+on ubuntu
+
+> sudo apt install zathura zathura-pdf-poppler
+
+make it the default for pdfs, which `install-tools.sh` does too
+
+> xdg-mime default org.pwmt.zathura.desktop application/pdf
+
 ## heroic
 
 the launcher for gog games, which has no linux client of its own; it also

@@ -537,6 +537,16 @@ desc = "hotkey daemon for komorebi"
 os = ["windows"]
 winget = "LGUG2Z.whkd"
 
+# zathura opens no pdf without a plugin. The setup names zathura's own desktop
+# file, which both plugins' packages bring along; xdg-utils has xdg-mime.
+[zathura]
+desc = "pdf viewer, the default one"
+os = ["linux"]
+pacman = ["zathura", "zathura-pdf-mupdf", "xdg-utils"]
+apt = ["zathura", "zathura-pdf-poppler", "xdg-utils"]
+setup_check = '[ "$(xdg-mime query default application/pdf)" = org.pwmt.zathura.desktop ]'
+setup = "xdg-mime default org.pwmt.zathura.desktop application/pdf"
+
 # heroic is the gog launcher, which has no linux client of its own; cachyos
 # builds it in its own repository.
 [heroic]

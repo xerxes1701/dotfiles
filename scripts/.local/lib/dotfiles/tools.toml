@@ -136,6 +136,8 @@ provides = ["npm", "node"]
 pacman = ["nodejs", "npm", "corepack"]
 apt = ["nodejs", "npm"]
 winget = "OpenJS.NodeJS.LTS"
+# By command: a devcontainer's node comes from nvm, not a package.
+check = "command -v node"
 
 [python]
 desc = "python 3, for herdr-machines"
@@ -163,6 +165,8 @@ os = ["linux", "windows"]
 pacman = "dotnet-sdk-10.0"
 apt = "dotnet-sdk-10.0"
 winget = "Microsoft.DotNet.SDK.10"
+# By command: a devcontainer's dotnet comes from its feature, not a package.
+check = "command -v dotnet"
 
 # --- shells -------------------------------------------------------------------
 

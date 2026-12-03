@@ -18,5 +18,5 @@ s = "set"
 
 [completion]
 i = "install"
-u = "uninstall"
+un = "uninstall"
 s = "script"

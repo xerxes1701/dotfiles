@@ -1,0 +1,200 @@
+%YAML 1.2
+---
+# VB.NET syntax for bat (syntect). VB is case-insensitive, hence the (?i)
+# on every keyword list. Rebuild bat's cache after editing: bat cache --build
+name: VB.NET
+scope: source.vbnet
+file_extensions: [vb]
+first_line_match: '(?i)^\s*(Imports\s+System|Option\s+(Strict|Explicit|Infer))\b'
+
+variables:
+  ident: '[[:alpha:]_][[:alnum:]_]*'
+  # a word may not continue an identifier or follow a member-access dot
+  b: '(?<![.!\w])'
+
+contexts:
+  main:
+    - include: comments
+    - include: preprocessor
+    - include: attributes
+    - include: strings
+    - include: literals
+    - include: declarations
+    - include: keywords
+    - include: operators
+    - include: line-continuation
+
+  comments:
+    - match: "['‘’]"
+      scope: punctuation.definition.comment.vbnet
+      push:
+        - meta_scope: comment.line.vbnet
+        - match: $
+          pop: true
+    - match: '(?i){{b}}REM\b'
+      scope: punctuation.definition.comment.vbnet
+      push:
+        - meta_scope: comment.line.vbnet
+        - match: $
+          pop: true
+
+  preprocessor:
+    - match: '(?i)^\s*(#)\s*(If|ElseIf|Else|End\s+If|Const|Region|End\s+Region|ExternalSource|End\s+ExternalSource|Disable|Enable)\b'
+      captures:
+        0: meta.preprocessor.vbnet
+        1: punctuation.definition.preprocessor.vbnet
+        2: keyword.control.import.vbnet
+
+  attributes:
+    # <Serializable>, <DllImport("x")> before a declaration
+    - match: '(?i)(<)\s*(?:(Assembly|Module)\s*(:)\s*)?({{ident}}(?:\.{{ident}})*)(?=\s*(\(|>|,))'
+      captures:
+        1: punctuation.definition.annotation.begin.vbnet
+        2: storage.modifier.vbnet
+        3: punctuation.separator.vbnet
+        4: entity.other.attribute-name.vbnet
+      push: attribute-body
+
+  attribute-body:
+    - meta_scope: meta.annotation.vbnet
+    - match: '>'
+      scope: punctuation.definition.annotation.end.vbnet
+      pop: true
+    - match: '$'
+      pop: true
+    - include: strings
+    - include: literals
+    - include: keywords
+    - include: operators
+
+  strings:
+    # interpolated string: $"Hello {name}"
+    - match: '\$"'
+      scope: punctuation.definition.string.begin.vbnet
+      push:
+        - meta_scope: string.quoted.double.interpolated.vbnet
+        - match: '""|\{\{|\}\}'
+          scope: constant.character.escape.vbnet
+        - match: '\{'
+          scope: punctuation.section.interpolation.begin.vbnet
+          push:
+            - clear_scopes: 1
+            - meta_scope: meta.interpolation.vbnet
+            - match: '\}'
+              scope: punctuation.section.interpolation.end.vbnet
+              pop: true
+            - match: ':[^}]*'
+              scope: constant.other.placeholder.vbnet
+            - include: main
+        - match: '"'
+          scope: punctuation.definition.string.end.vbnet
+          pop: true
+    - match: '["“”]'
+      scope: punctuation.definition.string.begin.vbnet
+      push:
+        - meta_scope: string.quoted.double.vbnet
+        - match: '""'
+          scope: constant.character.escape.vbnet
+        - match: '(?i)["“”](c\b)?'
+          captures:
+            0: punctuation.definition.string.end.vbnet
+            1: storage.type.string.char.vbnet
+          pop: true
+
+  literals:
+    - match: '#\s*\d+[/-]\d+[/-]\d+(\s+\d+:\d+(:\d+)?\s*(?i:AM|PM)?)?\s*#|#\s*\d+:\d+(:\d+)?\s*(?i:AM|PM)?\s*#'
+      scope: constant.numeric.date.vbnet
+    - match: '(?i)&H[0-9A-F_]+(US|UI|UL|S|I|L)?\b'
+      scope: constant.numeric.integer.hexadecimal.vbnet
+    - match: '(?i)&O[0-7_]+(US|UI|UL|S|I|L)?\b'
+      scope: constant.numeric.integer.octal.vbnet
+    - match: '(?i)&B[01_]+(US|UI|UL|S|I|L)?\b'
+      scope: constant.numeric.integer.binary.vbnet
+    - match: '(?i)\b(\d[\d_]*\.\d+|\.\d+|\d[\d_]*)(E[+-]?\d+)?(F|R|D|@|!|#)(?!\w)|\b(\d[\d_]*\.\d+|\.\d+)(E[+-]?\d+)?\b|\b\d[\d_]*E[+-]?\d+\b'
+      scope: constant.numeric.float.vbnet
+    - match: '(?i)\b\d[\d_]*(US|UI|UL|S|I|L|%|&)?\b'
+      scope: constant.numeric.integer.vbnet
+    - match: '(?i){{b}}(True|False)\b'
+      scope: constant.language.boolean.vbnet
+    - match: '(?i){{b}}Nothing\b'
+      scope: constant.language.null.vbnet
+    - match: '(?i){{b}}(Me|MyBase|MyClass)\b'
+      scope: variable.language.vbnet
+
+  declarations:
+    - match: '(?i){{b}}(End)\s+(Class|Module|Structure|Interface|Enum|Namespace|Sub|Function|Property|Get|Set|Event|Operator|AddHandler|RemoveHandler|RaiseEvent)\b'
+      captures:
+        1: keyword.declaration.vbnet
+        2: keyword.declaration.vbnet
+    - match: '(?i){{b}}(Class|Module|Structure|Interface|Enum)\s+({{ident}})'
+      captures:
+        1: keyword.declaration.class.vbnet
+        2: entity.name.class.vbnet
+    - match: '(?i){{b}}(Namespace)\s+({{ident}}(?:\.{{ident}})*)'
+      captures:
+        1: keyword.declaration.namespace.vbnet
+        2: entity.name.namespace.vbnet
+    - match: '(?i){{b}}(Imports)\s+(?:({{ident}})\s*(=)\s*)?({{ident}}(?:\.{{ident}})*)'
+      captures:
+        1: keyword.control.import.vbnet
+        2: entity.name.namespace.vbnet
+        3: keyword.operator.assignment.vbnet
+        4: entity.name.namespace.vbnet
+    - match: '(?i){{b}}(Sub|Function|Operator)\s+(New\b|{{ident}})'
+      captures:
+        1: keyword.declaration.function.vbnet
+        2: entity.name.function.vbnet
+    - match: '(?i){{b}}(Property|Event)\s+({{ident}})'
+      captures:
+        1: keyword.declaration.vbnet
+        2: entity.name.function.vbnet
+    - match: '(?i){{b}}(Delegate)\s+(Sub|Function)\s+({{ident}})'
+      captures:
+        1: keyword.declaration.vbnet
+        2: keyword.declaration.function.vbnet
+        3: entity.name.function.vbnet
+    - match: '(?i){{b}}(Inherits|Implements)\s+({{ident}}(?:\.{{ident}})*)'
+      captures:
+        1: storage.modifier.extends.vbnet
+        2: entity.other.inherited-class.vbnet
+    - match: '(?i){{b}}(As)\s+(?:(New)\s+)?({{ident}}(?:\.{{ident}})*)'
+      captures:
+        1: keyword.other.as.vbnet
+        2: keyword.other.new.vbnet
+        3: support.type.vbnet
+
+  keywords:
+    - match: '(?i){{b}}(If|Then|Else|ElseIf|End\s+If|EndIf|Select|Case|For|Each|To|Step|Next|Do|Loop|While|End\s+While|Wend|Until|With|End\s+With|Using|End\s+Using|SyncLock|End\s+SyncLock|Try|Catch|When|Finally|End\s+Try|Throw|Return|Exit|Continue|GoTo|GoSub|Stop|End|Resume|Yield|Await|On\s+Error)\b'
+      scope: keyword.control.vbnet
+    - match: '(?i){{b}}(Boolean|Byte|SByte|Char|Date|Decimal|Double|Integer|Long|Object|Short|Single|String|UInteger|ULong|UShort|Variant)\b'
+      scope: storage.type.vbnet
+    - match: '(?i){{b}}(Public|Private|Protected|Friend|Shared|Static|Shadows|Overloads|Overrides|Overridable|NotOverridable|MustOverride|MustInherit|NotInheritable|ReadOnly|WriteOnly|WithEvents|Partial|Async|Iterator|Default|Widening|Narrowing|Optional|ParamArray|ByVal|ByRef|Const|Dim|ReDim|Preserve|Custom|Overloads|Ansi|Unicode|Auto)\b'
+      scope: storage.modifier.vbnet
+    - match: '(?i){{b}}(Option)\s+(Strict|Explicit|Infer|Compare)(?:\s+(On|Off|Binary|Text))?\b'
+      scope: keyword.other.option.vbnet
+    - match: '(?i){{b}}(And|AndAlso|Or|OrElse|Xor|Not|Is|IsNot|Like|Mod|TypeOf|AddressOf|GetType|NameOf|New|In|Of)\b'
+      scope: keyword.operator.word.vbnet
+    - match: '(?i){{b}}(CBool|CByte|CChar|CDate|CDbl|CDec|CInt|CLng|CObj|CSByte|CShort|CSng|CStr|CType|CUInt|CULng|CUShort|DirectCast|TryCast)\b'
+      scope: support.function.conversion.vbnet
+    - match: '(?i){{b}}(Aggregate|Ascending|Descending|Distinct|From|Group\s+By|Group|Into|Join|Let|Order\s+By|Skip|Take|Where|Key|Equals)\b'
+      scope: keyword.other.query.vbnet
+    - match: '(?i){{b}}(Call|Declare|Lib|Alias|Handles|AddHandler|RemoveHandler|RaiseEvent|Erase|Error|Get|Set|Global|Sub|Function|Property|Event|Class|Module|Structure|Interface|Enum|Namespace|Delegate|Operator|Inherits|Implements|Imports|As)\b'
+      scope: keyword.other.vbnet
+
+  operators:
+    - match: '<<=|>>=|<<|>>|<=|>=|<>|\+=|-=|\*=|/=|\\=|\^=|&='
+      scope: keyword.operator.vbnet
+    - match: '[-+*/\\^&<>=]'
+      scope: keyword.operator.vbnet
+    - match: '\?\.|\?'
+      scope: keyword.operator.vbnet
+    - match: ','
+      scope: punctuation.separator.vbnet
+    - match: '\.'
+      scope: punctuation.accessor.vbnet
+    - match: ':'
+      scope: punctuation.terminator.vbnet
+
+  line-continuation:
+    - match: '(?<=\s)_(?=\s*$)'
+      scope: punctuation.separator.continuation.vbnet

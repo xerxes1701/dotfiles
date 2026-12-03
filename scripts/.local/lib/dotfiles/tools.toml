@@ -505,11 +505,23 @@ os = ["linux"]
 pacman = "satty"
 note.debian = "build it as satty's readme describes, or take a binary from its releases page"
 
-# The model is not downloaded here, see the README's dictating.
+# The aur's whisrs, whisrs-cuda and whisrs-vulkan are one PKGBUILD that builds
+# all three, cuda's 5 GB toolkit included, unless _backends narrows it, and paru
+# installs the makedepends of all three regardless. So makepkg runs directly;
+# -r removes the build dependencies it installed. whisrs setup, by hand, then
+# picks the model (see the README's dictating); leave the service disabled,
+# whisrs-toggle.sh starts it.
 [whisrs]
-desc = "local voice dictation, for niri's F14"
+desc = "local dictation on the gpu, through vulkan, for niri's F14"
 os = ["arch"]
-paru = "whisrs-vulkan"
+needs = ["git", "base-devel", "rust"]
+script = '''
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git clone --depth 1 https://aur.archlinux.org/whisrs.git "$tmp/whisrs"
+cd "$tmp/whisrs"
+_backends=vulkan makepkg -sri --noconfirm
+'''
 
 [wl-clipboard]
 desc = "wayland clipboard, for nvim, the shells and the claude code-fence mod"

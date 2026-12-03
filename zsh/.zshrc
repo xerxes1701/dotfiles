@@ -32,8 +32,9 @@ export SMART_SPLITS_HERDR_PASSTHROUGH_RE='^fzf$'
 # "libghostty", which Claude Code does not count as able to show images. Set
 # only in herdr panes: an outer terminal without kitty graphics would show the
 # escape sequences as text, and `herdr --remote` does not forward the image
-# files Claude Code then sends by path.
-[[ $TERM_PROGRAM == herdr ]] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
+# files Claude Code then sends by path. Keyed on HERDR_ENV: TERM_PROGRAM in a pane
+# is the outer terminal's (ghostty), not herdr.
+[[ -n $HERDR_ENV ]] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
 
 # Ollama. Server-side settings: they apply to an `ollama serve` started from a
 # shell, not to the systemd unit, which needs its own drop-in. q8_0 halves the

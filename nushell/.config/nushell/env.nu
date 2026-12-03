@@ -34,8 +34,9 @@ $env.SMART_SPLITS_HERDR_PASSTHROUGH_RE = '^fzf$'
 # "libghostty", which Claude Code does not count as able to show images. Set
 # only in herdr panes: an outer terminal without kitty graphics would show the
 # escape sequences as text, and `herdr --remote` does not forward the image
-# files Claude Code then sends by path.
-if ($env.TERM_PROGRAM? == 'herdr') {
+# files Claude Code then sends by path. Keyed on HERDR_ENV: TERM_PROGRAM in a pane
+# is the outer terminal's (ghostty), not herdr.
+if ($env.HERDR_ENV? != null) {
   $env.CLAUDE_CODE_FORCE_TERMINAL_IMAGES = '1'
 }
 

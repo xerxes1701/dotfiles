@@ -13,3 +13,10 @@ edit = [
 [[plugin.prepend_previewers]]
 url = "*.md"
 run = 'piper -- CLICOLOR_FORCE=1 glow -w=$((w - 4)) -s=dark "$1"'
+
+# VB.NET previewed through bat. Yazi's own code previewer has syntect's syntaxes
+# compiled in and loads no custom ones, so it cannot see the VB.NET syntax in
+# bat's cache (kh-dotfiles: bat/.config/bat/syntaxes); bat can.
+[[plugin.prepend_previewers]]
+url = "*.vb"
+run = 'piper -- bat --style=plain --color=always --paging=never --terminal-width=$w "$1"'

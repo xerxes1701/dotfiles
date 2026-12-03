@@ -1,0 +1,48 @@
+# al aliases for kh-gitlab-gateway -- the format: `al help alias`
+ws = "workspace"
+co = "checkout"
+m = "mirror"
+svc = "service"
+t = "tool"
+c = "completions"
+li = "login"
+se = "serve"
+
+[workspace]
+a = "add"
+sy = "sync"
+rm = "remove"
+l = "list"
+s = "show"
+rp = "repair"
+
+[checkout]
+a = "add"
+rm = "remove"
+l = "list"
+s = "show"
+
+[mirror]
+f = "fetch"
+l = "list"
+s = "show"
+rm = "remove"
+
+[service]
+i = "install"
+un = "uninstall"
+st = "start"
+sp = "stop"
+rs = "restart"
+s = "show"
+
+[tool]
+l = "list"
+s = "show"
+r = "run"
+mi = "mcp-instructions"
+
+[completions]
+i = "install"
+un = "uninstall"
+s = "script"

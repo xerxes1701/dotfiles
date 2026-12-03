@@ -111,3 +111,18 @@ s = "shutdown"
 
 [sdk]
 c = "check"
+
+[kh]
+description = "Klafka & Hinz tools"
+a = "autobuild"
+
+[kh.autobuild]
+description = "FX-Autobuild"
+r = "release"
+
+[kh.autobuild.release]
+description = "FX-Autobuild release of this repository, mode 20"
+sh = '''
+root=$(git rev-parse --show-toplevel) || exit
+AUTOBUILD_NONINTERACTIVE=1 exec dotnet FX-Autobuild release --root "$root" --mode 20 "$@"
+'''

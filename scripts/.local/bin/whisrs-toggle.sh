@@ -2,7 +2,7 @@
 # Start or stop a whisrs dictation, starting the whisrs daemon first when it is
 # down, and stop the daemon again once no key has toggled it for a while.
 #
-# whisrsd keeps its whisper model in the RTX 4060's VRAM (~0.7 GB) for as long
+# whisrsd keeps its whisper model in the GPU's VRAM (~0.7 GB) for as long
 # as it runs and has no idle unload of its own, and that alone keeps the dGPU
 # from powering down. So whisrs.service is not enabled at login: niri's F14
 # binds call this instead of `whisrs toggle`, and every call re-arms a transient

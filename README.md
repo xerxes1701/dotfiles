@@ -866,18 +866,20 @@ idle minutes, so `whisrs.service` is not to be enabled at login. the `whisrs`
 package is its configuration:
 
     .config/whisrs/config.toml           local whisper, and the model's path
-    .config/systemd/user/
-      whisrs.service.d/nvidia.conf       picks the gpu: vulkan device 1, the
-                                         nvidia one on this machine
 
 once per machine, install whisrs, an aur package, and download the model:
 
 > install-tools.sh whisrs
 > curl -L --create-dirs -o ~/.local/share/whisrs/models/ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
-> systemctl --user daemon-reload
+
+install-tools.sh builds whisrs with its vulkan backend, or the cpu one on a
+machine without a gpu. whisper takes vulkan device 0, which is the igpu on
+some machines, so with more than one gpu it also writes
+`~/.config/systemd/user/whisrs.service.d/gpu.conf`, which points whisper at
+the first discrete gpu. run it again after a gpu change.
 
 `model_path` has to be a full path, whisrs does not expand `~` there; change it
-for another user name. on a machine with one gpu, remove the drop-in.
+for another user name.
 
 config.toml is tracked in a public repository: a cloud backend's api key goes
 into the environment, such as `WHISRS_GROQ_API_KEY`, never into that file,

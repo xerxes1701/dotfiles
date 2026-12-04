@@ -505,23 +505,23 @@ os = ["linux"]
 pacman = "satty"
 note.debian = "build it as satty's readme describes, or take a binary from its releases page"
 
-# The aur's whisrs, whisrs-cuda and whisrs-vulkan are one PKGBUILD that builds
-# all three, cuda's 5 GB toolkit included, unless _backends narrows it, and paru
-# installs the makedepends of all three regardless. So makepkg runs directly;
-# -r removes the build dependencies it installed. whisrs setup, by hand, then
-# picks the model (see the README's dictating); leave the service disabled,
-# whisrs-toggle.sh starts it.
+# whisrs-install.sh builds the vulkan backend when there is a gpu and the cpu
+# one when not, and with more than one gpu writes the drop-in that points
+# whisper at the discrete one; vulkaninfo tells it which gpus there are. The
+# model is picked by hand, see the README's dictating; leave the service
+# disabled, whisrs-toggle.sh starts it.
 [whisrs]
-desc = "local dictation on the gpu, through vulkan, for niri's F14"
+desc = "local dictation, on the gpu through vulkan, for niri's F14"
 os = ["arch"]
-needs = ["git", "base-devel", "rust"]
-script = '''
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-git clone --depth 1 https://aur.archlinux.org/whisrs.git "$tmp/whisrs"
-cd "$tmp/whisrs"
-_backends=vulkan makepkg -sri --noconfirm
-'''
+needs = ["git", "base-devel", "rust", "vulkan-tools"]
+script = "./whisrs-install.sh install"
+setup = "./whisrs-install.sh setup"
+setup_check = "./whisrs-install.sh check"
+
+[vulkan-tools]
+desc = "vulkaninfo, for whisrs-install.sh to tell the gpus apart"
+os = ["arch"]
+pacman = "vulkan-tools"
 
 [wl-clipboard]
 desc = "wayland clipboard, for nvim, the shells and the claude code-fence mod"

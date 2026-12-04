@@ -24,6 +24,6 @@ output "ASUSTek COMPUTER INC ASUS VG35V 0x000128F7" {
 // 165 Hz (5120x2160@165.058) flickers on focus changes and redraws; 100 Hz does not.
 output "LG Electronics LG ULTRAGEAR+ 609NTKFSF101" {
     mode "5120x2160@100.035"
-    scale 1.25
+    scale 1
     position x=2560 y=0
 }

@@ -1,0 +1,90 @@
+# al aliases for sandbox -- the format: `al help alias`
+# sandbox already has ls and rm; l and rm match dotnet.toml.
+
+# sessions
+r = "run"
+u = "up"
+l = "list"
+s = "status"
+a = "attach"
+x = "exec"
+st = "start"
+sp = "stop"
+rc = "recreate"
+rm = "remove"
+pr = "prune"
+f = "fetch"
+ph = "push"
+ap = "approvals"
+
+# groups
+p = "ports"
+fw = "firewall"
+t = "template"
+rp = "repo"
+i = "image"
+c = "config"
+se = "secret"
+li = "login"
+pf = "profile"
+op = "operation"
+to = "tools"
+dr = "doctor"
+# init, update and uninstall get no alias: you rarely run them, and uninstall is destructive
+
+[ports]
+l = "list"
+a = "add"
+rm = "remove"
+au = "auto"
+h = "host"
+
+[firewall]
+l = "list"
+a = "allow"
+d = "deny"
+lg = "log"
+m = "mode"
+
+[template]
+l = "list"
+s = "show"
+a = "add"
+rm = "remove"
+
+[repo]
+a = "add"
+m = "mount"
+s = "setup"
+se = "search"
+
+[secret]
+s = "set"
+l = "list"
+rm = "remove"
+
+[login]
+c = "claude"
+g = "gitlab"
+cx = "codex"
+l = "list"
+rm = "remove"
+
+[profile]
+a = "add"
+l = "list"
+rm = "remove"
+k = "key"
+c = "credential"
+
+[config]
+g = "get"
+s = "set"
+
+[operation]
+w = "watch"
+c = "cancel"
+
+[image]
+p = "pull"
+l = "list"

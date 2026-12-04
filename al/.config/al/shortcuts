@@ -3,3 +3,4 @@ g = git
 d = dotnet
 a = al
 gl = kh-gitlab-gateway
+sb = sandbox

@@ -508,12 +508,12 @@ note.debian = "build it as satty's readme describes, or take a binary from its r
 # whisrs-install.sh builds the vulkan backend when there is a gpu and the cpu
 # one when not, and with more than one gpu writes the drop-in that points
 # whisper at the discrete one; vulkaninfo tells it which gpus there are. The
-# model is picked by hand, see the README's dictating; leave the service
+# model is the one config.toml names, which setup downloads; leave the service
 # disabled, whisrs-toggle.sh starts it.
 [whisrs]
 desc = "local dictation, on the gpu through vulkan, for niri's F14"
 os = ["arch"]
-needs = ["git", "base-devel", "rust", "vulkan-tools"]
+needs = ["git", "base-devel", "rust", "vulkan-tools", "curl"]
 script = "./whisrs-install.sh install"
 setup = "./whisrs-install.sh setup"
 setup_check = "./whisrs-install.sh check"

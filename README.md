@@ -867,16 +867,26 @@ package is its configuration:
 
     .config/whisrs/config.toml           local whisper, and the model's path
 
-once per machine, install whisrs, an aur package, and download the model:
+once per machine, install whisrs, an aur package, with the model config.toml
+names:
 
 > install-tools.sh whisrs
-> curl -L --create-dirs -o ~/.local/share/whisrs/models/ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+
+another model is another `model_path`, a `ggml-*.bin` from
+[whisper.cpp's models](https://huggingface.co/ggerganov/whisper.cpp/tree/main),
+and `install-tools.sh --setup whisrs` downloads it.
 
 install-tools.sh builds whisrs with its vulkan backend, or the cpu one on a
 machine without a gpu. whisper takes vulkan device 0, which is the igpu on
 some machines, so with more than one gpu it also writes
 `~/.config/systemd/user/whisrs.service.d/gpu.conf`, which points whisper at
 the first discrete gpu. run it again after a gpu change.
+
+it also pins whisrs with an `IgnorePkg` line in `/etc/pacman.conf`: paru would
+upgrade it by building all three backends, cuda's 5 GB toolkit included.
+`paru -Syu` then only warns when a new version is out, and this updates it:
+
+> ~/.local/lib/dotfiles/whisrs-install.sh install
 
 `model_path` has to be a full path, whisrs does not expand `~` there; change it
 for another user name.

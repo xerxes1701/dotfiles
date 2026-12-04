@@ -3,9 +3,25 @@
 # Run by install-tools.sh through tools.toml's [whisrs]:
 #
 #   whisrs-install.sh install   build the aur's whisrs with the vulkan backend
-#                               when there is a gpu, the cpu one when not
-#   whisrs-install.sh setup     write the systemd drop-in that picks the gpu
-#   whisrs-install.sh check     succeed when that drop-in is as setup writes it
+#                               when there is a gpu, the cpu one when not;
+#                               run it again to update whisrs
+#   whisrs-install.sh setup     download the model, write the systemd drop-in
+#                               that picks the gpu, and pin whisrs in
+#                               /etc/pacman.conf
+#   whisrs-install.sh check     succeed when all three are as setup leaves them
+#
+# The model: whatever model_path in whisrs's config.toml names, the deployed
+# one or else this repository's, downloaded from whisper.cpp's models on
+# hugging face by its file name when it is not there. Changing the model is
+# changing model_path to another ggml-*.bin of that list and running setup.
+#
+# The pin: paru upgrades an aur package through its PKGBUILD as it is, which
+# here builds all three backends and installs cuda's toolkit to do it. So
+# setup adds an IgnorePkg line for the whisrs packages, paru -Syu only warns
+# that a new version is there, and `install` above updates. whisrs links only
+# glibc, gcc-libs, alsa-lib, vulkan-icd-loader and libxkbcommon; whisper.cpp
+# is built in, so a system update leaves a held whisrs working. A pacman.conf
+# taken from a .pacnew loses the line, and check then fails until setup runs.
 #
 # whisper.cpp's vulkan backend takes vulkan device 0, and the order differs
 # between machines: here the nvidia card is 0 and the amd igpu 1, on another
@@ -19,6 +35,47 @@ set -euo pipefail
 
 dropin_dir=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/whisrs.service.d
 dropin=$dropin_dir/gpu.conf
+
+pacman_conf=/etc/pacman.conf
+pin='IgnorePkg = whisrs whisrs-vulkan whisrs-cuda'
+# pacman has no comments after a value, so this one goes on the line above.
+pin_note='# whisrs: built by dotfiles whisrs-install.sh, which also updates it'
+
+# This file is scripts/.local/lib/dotfiles/ in the repository, or a link to it.
+repo=$(cd -- "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../../../.." && pwd)
+config=${XDG_CONFIG_HOME:-$HOME/.config}/whisrs/config.toml
+[ -e "$config" ] || config=$repo/whisrs/.config/whisrs/config.toml
+models_url=https://huggingface.co/ggerganov/whisper.cpp/resolve/main
+
+model_path() { sed -n 's/^model_path *= *"\(.*\)"[[:space:]]*$/\1/p' -- "$config" | head -n1; }
+
+# Into a .part file first, so an interrupted download is never taken for the model.
+get_model() {
+    local path
+    path=$(model_path)
+    [ -n "$path" ] || { echo "whisrs: no model_path in $config" >&2; return 1; }
+    [ -s "$path" ] && return 0
+    echo "whisrs: downloading ${path##*/}"
+    mkdir -p -- "$(dirname -- "$path")"
+    curl -fL --progress-bar -o "$path.part" "$models_url/${path##*/}"
+    mv -- "$path.part" "$path"
+}
+
+as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+
+pinned() { grep -qxF -- "$pin" "$pacman_conf"; }
+
+# Right below [options], the only section where pacman reads IgnorePkg; an
+# IgnorePkg line of its own adds to the others rather than replacing them.
+pin_whisrs() {
+    pinned && return 0
+    grep -qx '\[options\]' "$pacman_conf" || {
+        echo "whisrs: no [options] in $pacman_conf, add by hand: $pin" >&2
+        return 1
+    }
+    as_root sed -i "0,/^\[options\]\$/s//[options]\n$pin_note\n$pin/" "$pacman_conf"
+    echo "whisrs: pinned in $pacman_conf"
+}
 
 # One line per vulkan device, in vulkan's order: "<index> <deviceType>".
 # llvmpipe, mesa's software renderer, counts as PHYSICAL_DEVICE_TYPE_CPU.
@@ -56,6 +113,7 @@ install)
     _backends=$backend makepkg -sri --noconfirm
     ;;
 setup)
+    get_model
     want=$(wanted_dropin)
     # nvidia.conf was the drop-in this repository used to stow, with a fixed index.
     if [ -L "$dropin_dir/nvidia.conf" ]; then rm -- "$dropin_dir/nvidia.conf"; fi
@@ -69,8 +127,11 @@ setup)
         echo "whisrs: one gpu or none to choose from, no drop-in"
     fi
     systemctl --user daemon-reload
+    pin_whisrs
     ;;
 check)
+    [ -s "$(model_path)" ] || exit 1
+    pinned || exit 1
     [ ! -L "$dropin_dir/nvidia.conf" ] || exit 1
     want=$(wanted_dropin)
     if [ -n "$want" ]; then

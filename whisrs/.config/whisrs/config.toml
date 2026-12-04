@@ -4,3 +4,6 @@ language = "auto"
 
 [local-whisper]
 model_path = "/home/xerxes/.local/share/whisrs/models/ggml-large-v3-turbo-q5_0.bin"
+# Nothing is typed until the second F14, which also ends the dictation; the
+# default, "silence", types after each pause and stops after 2 s of silence.
+segmentation = "none"

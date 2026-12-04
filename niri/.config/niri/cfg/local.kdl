@@ -78,9 +78,10 @@ binds {
     Mod+ALT+CTRL+WheelScrollDown        cooldown-ms=150 { move-column-to-workspace-down; }
 
     Mod+M                             { maximize-column; }
-    Mod+Shift+M                         { set-column-width "50%"; }
+    Mod+R                               { set-column-width "50%"; }
 
     Mod+F                               { maximize-window-to-edges; } // Fills the screen but stays in the layout, so window opacity still shows the wallpaper
+    Mod+G                               hotkey-overlay-title="Toggle column width: 1/3 or 2/3" { spawn-sh "~/.config/niri/scripts/toggle-third-width.sh"; }
     Mod+CTRL+M                          hotkey-overlay-title="Stack: maximize window, float the one to its right on top" { spawn-sh "~/.config/niri/scripts/stack-right-on-maximized.sh"; }
 }
 

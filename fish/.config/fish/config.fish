@@ -233,6 +233,13 @@ end
 # No welcome banner: fish prints none when fish_greeting is empty.
 set -g fish_greeting
 
+# Clipboard as in PowerShell: `gc file | scb`, `gcb > file`. Abbreviations, so
+# history holds the real command; fish-only, so not compared by shell-parity.sh
+# (it reads `alias`). fish's own functions pick wl-copy/wl-paste under WSLg,
+# where the Windows clipboard is synced and UTF-8 survives.
+abbr -a scb fish_clipboard_copy
+abbr -a gcb fish_clipboard_paste
+
 # Colour theme, from the catppuccin/fish fisher plugin. `theme choose` sets the
 # fish_color_* variables globally for this session; global beats universal in
 # fish's scope lookup, so this wins over whatever a machine happens to have in

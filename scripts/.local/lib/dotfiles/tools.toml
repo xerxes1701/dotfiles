@@ -458,6 +458,12 @@ desc = "markdown viewer, the shells' md"
 os = ["linux"]
 pacman = "mdfried"
 
+[asciinema]
+desc = "records terminal sessions as text, to replay or share"
+os = ["linux"]
+pacman = "asciinema"
+apt = "asciinema"
+
 [fastfetch]
 desc = "system info at a glance"
 os = ["linux", "windows"]
